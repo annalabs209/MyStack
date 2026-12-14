@@ -17,6 +17,7 @@ withQuery('https://example.com/search?page=1#results', {
 - Accepts an absolute URL string or a `URL` object; returns a string.
 - Sets or replaces parameters, collapsing duplicate keys being updated.
 - Deletes all matching parameters for `null`; skips `undefined`.
+- Deleting an absent parameter is a no-op and does not reserialize the query.
 - Converts other values to strings. Use strings, numbers, or booleans.
 - Preserves fragments and leaves the input unchanged.
 - Uses standard URL serialization; invalid or relative URLs throw.

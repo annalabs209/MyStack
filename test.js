@@ -35,4 +35,21 @@ assert.equal(withQuery('https://example.com/'), 'https://example.com/');
 assert.throws(() => withQuery('/relative'), TypeError);
 assert.throws(() => withQuery('not a URL'), TypeError);
 
+// Deleting absent keys must not rewrite untouched query encoding.
+assert.equal(
+  withQuery('https://example.com/?q=green%20tea&literal=~#results', { missing: null }),
+  'https://example.com/?q=green%20tea&literal=~#results'
+);
+
+assert.equal(
+  withQuery('https://example.com/?#results', { missing: null }),
+  'https://example.com/?#results'
+);
+
+// An existing parameter with an empty value still needs to be deleted.
+assert.equal(
+  withQuery('https://example.com/?empty=&keep=1', { empty: null }),
+  'https://example.com/?keep=1'
+);
+
 console.log('All tests passed.');

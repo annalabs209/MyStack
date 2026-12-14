@@ -6,7 +6,10 @@ function withQuery(input, changes = {}) {
 
   for (const [key, value] of Object.entries(changes)) {
     if (value === null) {
-      url.searchParams.delete(key);
+      // Even deleting a missing key would reserialize the query.
+      if (url.searchParams.has(key)) {
+        url.searchParams.delete(key);
+      }
     } else if (value !== undefined) {
       url.searchParams.set(key, String(value));
     }
