@@ -52,4 +52,35 @@ assert.equal(
   'https://example.com/?keep=1'
 );
 
+// Setting unchanged values must not rewrite query encoding.
+assert.equal(
+  withQuery('https://example.com/?q=green%20tea&literal=~#results', {
+    q: 'green tea',
+    literal: '~',
+  }),
+  'https://example.com/?q=green%20tea&literal=~#results'
+);
+
+// Compare after string conversion, including empty values.
+assert.equal(
+  withQuery('https://example.com/?count=0&draft=false&empty&literal=~', {
+    count: 0,
+    draft: false,
+    empty: '',
+  }),
+  'https://example.com/?count=0&draft=false&empty&literal=~'
+);
+
+// Matching the first value does not exempt duplicates from collapsing.
+assert.equal(
+  withQuery('https://example.com/?tag=a&tag=a&keep=1#results', { tag: 'a' }),
+  'https://example.com/?tag=a&keep=1#results'
+);
+
+// An absent key is different from a key with an empty value.
+assert.equal(
+  withQuery('https://example.com/', { empty: '' }),
+  'https://example.com/?empty='
+);
+
 console.log('All tests passed.');

@@ -11,7 +11,12 @@ function withQuery(input, changes = {}) {
         url.searchParams.delete(key);
       }
     } else if (value !== undefined) {
-      url.searchParams.set(key, String(value));
+      const replacement = String(value);
+      const existing = url.searchParams.getAll(key);
+      // Avoid reserializing unchanged values, but still collapse duplicates.
+      if (existing.length !== 1 || existing[0] !== replacement) {
+        url.searchParams.set(key, replacement);
+      }
     }
   }
 
