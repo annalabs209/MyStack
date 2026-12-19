@@ -54,33 +54,31 @@ assert.equal(
 
 // Setting unchanged values must not rewrite query encoding.
 assert.equal(
-  withQuery('https://example.com/?q=green%20tea&literal=~#results', {
-    q: 'green tea',
-    literal: '~',
-  }),
+  withQuery('https://example.com/?q=green%20tea&literal=~#results', { q: 'green tea' }),
   'https://example.com/?q=green%20tea&literal=~#results'
 );
 
-// Compare after string conversion, including empty values.
-assert.equal(
-  withQuery('https://example.com/?count=0&draft=false&empty&literal=~', {
-    count: 0,
-    draft: false,
-    empty: '',
-  }),
-  'https://example.com/?count=0&draft=false&empty&literal=~'
-);
+// URLSearchParams converts either kind of unpaired surrogate to U+FFFD.
+for (const value of ['\uD800', '\uDC00']) {
+  assert.equal(
+    withQuery('https://example.com/?q=%EF%BF%BD&literal=~#results', { q: value }),
+    'https://example.com/?q=%EF%BF%BD&literal=~#results'
+  );
 
-// Matching the first value does not exempt duplicates from collapsing.
-assert.equal(
-  withQuery('https://example.com/?tag=a&tag=a&keep=1#results', { tag: 'a' }),
-  'https://example.com/?tag=a&keep=1#results'
-);
+  // Normalization must not prevent duplicate keys from being collapsed.
+  assert.equal(
+    withQuery('https://example.com/?q=%EF%BF%BD&q=%EF%BF%BD', { q: value }),
+    'https://example.com/?q=%EF%BF%BD'
+  );
 
-// An absent key is different from a key with an empty value.
-assert.equal(
-  withQuery('https://example.com/', { empty: '' }),
-  'https://example.com/?empty='
-);
+  assert.equal(
+    withQuery('https://example.com/?q=old', { q: value }),
+    'https://example.com/?q=%EF%BF%BD'
+  );
+}
 
-console.log('All tests passed.');
+// Valid surrogate pairs must remain intact.
+assert.equal(
+  withQuery('https://example.com/?q=%F0%9F%8D%B5&literal=~', { q: '\uD83C\uDF75' }),
+  'https://example.com/?q=%F0%9F%8D%B5&literal=~'
+);

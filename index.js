@@ -11,7 +11,8 @@ function withQuery(input, changes = {}) {
         url.searchParams.delete(key);
       }
     } else if (value !== undefined) {
-      const replacement = String(value);
+      // Match URLSearchParams' replacement of unpaired UTF-16 surrogates.
+      const replacement = new URLSearchParams([['', String(value)]]).get('');
       const existing = url.searchParams.getAll(key);
       // Avoid reserializing unchanged values, but still collapse duplicates.
       if (existing.length !== 1 || existing[0] !== replacement) {
